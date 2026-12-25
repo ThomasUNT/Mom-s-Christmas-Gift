@@ -43,6 +43,58 @@
 }
   </style>
 </head>
+<div id="secret">
+  <p>The greatest journeys start ashore.<br> With distant lands and much in store.<br> There's more to find than seas alone.<br> Beyond the world that you have known.'<br>But oceans aren't the only way.<br> To reach a world not far away.'</p>
+</div>
+
+<style>
+  #secret {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 2147483647;
+    overflow: auto;
+    padding: 4vw;
+    box-sizing: border-box;
+    background: #0b3d2e;
+    font-size: 4vw;
+    line-height: 1.5;
+    text-align: center;
+  }
+  #secret.show { display: flex; }
+  #secret p { margin: auto; }
+</style>
+
+<script>
+(() => {
+  const secret = document.getElementById('secret');
+  const HOLD_MS = 2000;
+  const UNLOCK = new Date(2026, 11, 24);   // Dec 25 (months start at 0)
+  let seenUpright = false;
+  let timer = null;
+
+  function check() {
+    const phone = matchMedia('(pointer: coarse)').matches &&
+                  Math.min(screen.width, screen.height) < 600;
+    const sideways = matchMedia('(orientation: landscape)').matches;
+    const fromNote = location.hash === '#diploma';
+
+    if (phone && !sideways) seenUpright = true;
+
+    if (phone && sideways && seenUpright && new Date() >= UNLOCK) {
+      if (!timer) timer = setTimeout(() => secret.classList.add('show'), HOLD_MS);
+    } else {
+      clearTimeout(timer);
+      timer = null;
+      secret.classList.remove('show');
+    }
+  }
+
+  addEventListener('resize', check);
+  addEventListener('hashchange', check);
+  check();
+})();
+</script>
 <body>
   <div class="container">
       <div class="date" id="date"></div>
@@ -52,7 +104,7 @@
   <script>
       // Prevent caching by appending a unique query parameter
       if (!location.search.includes("nocache")) {
-          location.replace(location.pathname + "?nocache=" + Date.now());
+          location.replace(location.pathname + "?nocache=" + Date.now() + location.hash);
       }
 
       function localMidnight(date) {
